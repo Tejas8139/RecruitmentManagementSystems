@@ -1,0 +1,16 @@
+﻿using RMS.Domain.Enum;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace RMS.Application.DTOs.Interview
+{
+    public class ScheduleInterviewRequest
+    {
+        public Guid JobApplicationId { get; set; }
+        public DateTimeOffset ScheduledAt { get; set; }
+        public int DurationMinutes { get; set; }
+        public InterviewType InterviewType { get; set; }
+        public string? MeetingLink { get; set; }
+    }
+}
