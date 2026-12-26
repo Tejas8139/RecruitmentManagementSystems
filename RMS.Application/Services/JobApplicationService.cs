@@ -26,58 +26,79 @@ namespace RMS.Application.Services
 
         public async Task<ApplicationResponse> CreateJobApplicationAsync(Guid? userId, ApplyJobRequest request)
         {
-            // TODO: Validate candidate, job, and application rules.
-            // Validate IDs
-            if (/*request.CandidateId == Guid.Empty ||*/ request.JobId == Guid.Empty)
-                throw new ArgumentException("Invalid Candidate or Job ID.");
+            // Step 1: Validate IDs
+            if (userId == Guid.Empty || request.JobId == Guid.Empty)
+            {
+                throw new ArgumentException("Invalid User ID or Job ID.");
+            }
 
-            // Check candidate
-            var candidate = await _candidateRepository.GetByIdAsync(request.CandidateId);
+            // Step 2: Find Candidate using Identity UserId
+            var candidate = await _candidateRepository.GetByUserIdAsync(userId);
 
             if (candidate == null)
-                throw new ArgumentException("Candidate not found.");
+            {
+                throw new KeyNotFoundException("Candidate profile not found.");
+            }
 
-            // Check job
+            // Step 3: Check Job
             var job = await _jobRepository.GetByIdAsync(request.JobId);
 
             if (job == null)
-                throw new ArgumentException("Job not found.");
+            {
+                throw new KeyNotFoundException("Job not found.");
+            }
 
             if (job.Status != JobStatus.Open)
+            {
                 throw new InvalidOperationException("Job is not open.");
+            }
 
-            // Check existing applications
-            if (await _jobApplicationRepository.HasSelectedApplicationAsync(request.CandidateId))
-                throw new InvalidOperationException("Candidate has already been selected.");
+            // Step 4: Check business rules
+            if (await _jobApplicationRepository.HasSelectedApplicationAsync(candidate.Id))
+            {
+                throw new InvalidOperationException(
+                    "Candidate has already been selected.");
+            }
 
-            if (await _jobApplicationRepository.HasActiveApplicationAsync(request.CandidateId))
-                throw new InvalidOperationException("Candidate already has an active application.");
+            if (await _jobApplicationRepository.HasActiveApplicationAsync(candidate.Id))
+            {
+                throw new InvalidOperationException(
+                    "Candidate already has an active application.");
+            }
 
             if (await _jobApplicationRepository.HasAppliedToJobAsync(
-                request.CandidateId, request.JobId))
-                throw new InvalidOperationException("Candidate has already applied to this job.");
+                candidate.Id, request.JobId))
+            {
+                throw new InvalidOperationException(
+                    "Candidate has already applied to this job.");
+            }
 
-            var jobApplication = await _jobApplicationRepository.AddAsync(
-                new JobApplication
-                {
-                    Id = Guid.NewGuid(),
-                    CandidateId = request.CandidateId,
-                    JobId = request.JobId,
-                    Status = ApplicationStatus.Applied,
-                    AppliedAt = DateTimeOffset.UtcNow
-                });
+            // Step 5: Create application
+            var application = new JobApplication
+            {
+                Id = Guid.NewGuid(),
+                CandidateId = candidate.Id,
+                JobId = request.JobId,
+                Status = ApplicationStatus.Applied,
+                AppliedAt = DateTimeOffset.UtcNow
+            };
 
+            // Step 6: Save
+            var savedApplication =
+                await _jobApplicationRepository.AddAsync(application);
+
+            // Step 7: Return DTO
             return new ApplicationResponse
             {
-                Id = jobApplication.Id,
-                CandidateId = jobApplication.CandidateId,
-                JobId = jobApplication.JobId,
-                Status = jobApplication.Status,
-                AppliedAt = DateTimeOffset.UtcNow
+                Id = savedApplication.Id,
+                CandidateId = savedApplication.CandidateId,
+                JobId = savedApplication.JobId,
+                Status = savedApplication.Status,
+                AppliedAt = savedApplication.AppliedAt
             };
         }
 
-    
+
 
         public async Task<IEnumerable<ApplicationResponse>> GetAllJobApplicationsAsync()
         {
@@ -170,6 +191,26 @@ namespace RMS.Application.Services
                 Status = jobApplication.Status,
                 AppliedAt = jobApplication.AppliedAt
             };
+        }
+
+        public async Task<IEnumerable<ApplicationResponse>> GetMyApplicationsAsync( Guid userId)
+        {
+            var candidate = await _candidateRepository.GetByUserIdAsync(userId);
+
+            if (candidate == null)
+                throw new KeyNotFoundException("Candidate profile not found.");
+
+            var applications = await _jobApplicationRepository
+                .GetByCandidateIdAsync(candidate.Id);
+
+            return applications.Select(a => new ApplicationResponse
+            {
+                Id = a.Id,
+                CandidateId = a.CandidateId,
+                JobId = a.JobId,
+                Status = a.Status,
+                AppliedAt = a.AppliedAt
+            }).ToList();
         }
     }
 }

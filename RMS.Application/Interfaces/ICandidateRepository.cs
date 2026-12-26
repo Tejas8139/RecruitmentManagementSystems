@@ -16,5 +16,7 @@ namespace RMS.Application.Interfaces
         Task UpdateAsync(Candidate? candidate);
 
         Task<bool> ExistsByEmailAsync(string email, Guid? excludeCandidateId = null);
+
+        Task<Candidate?> GetByUserIdAsync(Guid? userId);
     }
 }

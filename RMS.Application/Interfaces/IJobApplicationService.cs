@@ -18,5 +18,7 @@ namespace RMS.Application.Interfaces
         Task<IEnumerable<ApplicationResponse>> GetByCandidateIdAsync(Guid candidateId);
 
         Task<IEnumerable<ApplicationResponse>> GetByJobIdAsync(Guid jobId);
+
+        Task<IEnumerable<ApplicationResponse>> GetMyApplicationsAsync(Guid userId);
     }
 }

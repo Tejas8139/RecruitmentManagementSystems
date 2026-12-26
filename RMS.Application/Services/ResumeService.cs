@@ -62,10 +62,7 @@ namespace RMS.Application.Services
 
             try
             {
-                var resume = new Resume(
-                    jobApplicationId,
-                    safeFileName,
-                    storageKey);
+                var resume = new Resume(jobApplicationId,safeFileName,storageKey);
 
                 await _resumeRepository.AddAsync(resume);
 

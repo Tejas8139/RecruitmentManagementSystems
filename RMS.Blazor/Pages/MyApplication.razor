@@ -1,0 +1,137 @@
+﻿@using Microsoft.AspNetCore.Components.Forms
+@inject ResumeService ResumeService
+@page "/my-applications"
+@using RMS.Blazor.Models
+@using RMS.Blazor.Services
+@inject JobApplicationService JobApplicationService
+@inject NavigationManager Navigation
+
+<PageTitle>My Applications - RMS</PageTitle>
+
+<h3>My Job Applications</h3>
+
+@if (isLoading)
+{
+    <p>Loading applications...</p>
+}
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">
+        @errorMessage
+    </div>
+}
+else if (applications.Count == 0)
+{
+    <div class="alert alert-info">
+        You haven't applied for any jobs yet.
+    </div>
+
+    <button class="btn btn-primary"
+            @onclick="GoToJobs">
+        Browse Jobs
+    </button>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Job ID</th>
+                <th>Status</th>
+                <th>Applied Date</th>
+                <th>Resume</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var application in applications)
+            {
+                <tr>
+                    <td>@application.JobId</td>
+                    <td>
+                        <span class="badge @GetStatusClass(application.Status)">
+                            @application.Status
+                        </span>
+                    </td>
+                    <td>@application.AppliedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                    <td>
+                        <InputFile OnChange="@(e => UploadResume(e, application.Id))"
+                                   accept=".pdf" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<ApplicationResponse> applications = new();
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            applications = await JobApplicationService.GetMyApplicationsAsync();
+        }
+        catch (Exception)
+        {
+            errorMessage = "Unable to load your applications.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private string GetStatusClass(ApplicationStatus status)
+    {
+        return status switch
+        {
+            ApplicationStatus.Applied => "bg-primary",
+            ApplicationStatus.UnderReview => "bg-info",
+            ApplicationStatus.Shortlisted => "bg-warning text-dark",
+            ApplicationStatus.InterviewScheduled => "bg-secondary",
+            ApplicationStatus.Selected => "bg-success",
+            ApplicationStatus.Rejected => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+
+    private void GoToJobs()
+    {
+        Navigation.NavigateTo("/jobs");
+    }
+
+    private async Task UploadResume(
+    InputFileChangeEventArgs e,
+    Guid applicationId)
+    {
+        try
+        {
+            var file = e.File;
+
+            if (file.ContentType != "application/pdf")
+            {
+                errorMessage = "Only PDF files are allowed.";
+                return;
+            }
+
+            await using var stream = file.OpenReadStream(
+                maxAllowedSize: 5 * 1024 * 1024);
+
+            var success = await ResumeService.UploadResumeAsync(
+                applicationId,
+                stream,
+                file.Name);
+
+            errorMessage = success
+                ? "Resume uploaded successfully!"
+                : "Resume upload failed.";
+        }
+        catch (Exception)
+        {
+            errorMessage = "Unable to upload resume.";
+        }
+    }
+}

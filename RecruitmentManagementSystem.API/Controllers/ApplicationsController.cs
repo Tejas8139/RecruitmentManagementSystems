@@ -30,18 +30,6 @@ namespace RecruitmentManagementSystem.API.Controllers
             return Ok(application);
         }
 
-        //[HttpPost]
-        //public async Task<IActionResult> CreateApplication([FromBody] ApplicationResponse request)
-        //{
-        //    var application = await _jobApplicationService.CreateJobApplicationAsync(new ApplyJobRequest
-        //    {
-        //        //CandidateId = request.CandidateId,
-        //        JobId = request.JobId
-
-        //    });
-        //    return CreatedAtAction(nameof(GetApplicationById), new { applicationId = application.Id },application);
-        //}
-
         [HttpPatch("{applicationId}/status")]
        public async Task<IActionResult> UpdateApplicationStatus(Guid applicationId, [FromBody] UpdateApplicationStatusRequest request)
         {
@@ -63,8 +51,6 @@ namespace RecruitmentManagementSystem.API.Controllers
 
         [Authorize(Roles = "Candidate")]
         [HttpPost]
-        [Authorize(Roles = "Candidate")]
-        [HttpPost]
         public async Task<ActionResult<ApplicationResponse>> ApplyForJob([FromBody] ApplyJobRequest request)
         {
             var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -81,6 +67,22 @@ namespace RecruitmentManagementSystem.API.Controllers
                 nameof(GetApplicationById),
                 new { applicationId = application.Id },
                 application);
+        }
+
+        [Authorize(Roles = "Candidate")]
+        [HttpGet("my")]
+        public async Task<IActionResult> GetMyApplications()
+        {
+            var userIdValue = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (!Guid.TryParse(userIdValue, out var userId))
+                return Unauthorized();
+
+            var applications = await _jobApplicationService
+                .GetMyApplicationsAsync(userId);
+
+            return Ok(applications);
         }
     }
 }

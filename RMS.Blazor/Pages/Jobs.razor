@@ -1,4 +1,8 @@
-﻿@page "/jobs"
+﻿@using RMS.Blazor.Services
+@inject JobApplicationService JobApplicationService
+@inject AuthSession AuthSession
+@inject NavigationManager Navigation
+@page "/jobs"
 @using RMS.Blazor.Models
 @inject HttpClient Http
 
@@ -22,11 +26,13 @@ else
 {
     <table class="table table-striped">
         <thead>
+
             <tr>
                 <th>Job Title</th>
                 <th>Location</th>
                 <th>Experience</th>
                 <th>Status</th>
+                <th>Action</th>
             </tr>
         </thead>
         <tbody>
@@ -40,12 +46,34 @@ else
                         @job.MaximumExperience years
                     </td>
                     <td>@job.Status</td>
+                        <td>
+                            @if (AuthSession.IsAuthenticated &&
+                                 AuthSession.Role == "Candidate")
+                            {
+                                <button class="btn btn-success btn-sm"
+                                        @onclick="() => ApplyForJob(job.Id)">
+                                    Apply Now
+                                </button>
+                            }
+                             else
+                            {
+                            <button class="btn btn-secondary btn-sm"
+                                    @onclick="GoToLogin">
+                                Login to Apply
+                            </button>
+                            }
+</td>
                 </tr>
             }
         </tbody>
     </table>
 }
-
+@if (!string.IsNullOrEmpty(applicationMessage))
+{
+    <div class="alert alert-info">
+        @applicationMessage
+    </div>
+}
 @code {
     private List<JobResponse> jobs = new();
     private bool isLoading = true;
@@ -66,5 +94,28 @@ else
         {
             isLoading = false;
         }
+    }
+
+    private string? applicationMessage;
+
+    private async Task ApplyForJob(Guid jobId)
+    {
+        try
+        {
+            var success = await JobApplicationService.ApplyForJobAsync(jobId);
+
+            applicationMessage = success
+                ? "Application submitted successfully!"
+                : "Unable to apply. You may already have an active application.";
+        }
+        catch (Exception)
+        {
+            applicationMessage = "Something went wrong. Please try again.";
+        }
+    }
+
+    private void GoToLogin()
+    {
+        Navigation.NavigateTo("/login");
     }
 }

@@ -33,6 +33,11 @@ namespace RMS.Infrastructure.Repositories
             return await _context.Candidates.FindAsync(candidateId);
         }
 
+        public async Task<Candidate?> GetByUserIdAsync(Guid? userId)
+        {
+            return await _context.Candidates.AsNoTracking().FirstOrDefaultAsync(c => c.UserId == userId);
+        }
+
         public async Task<IEnumerable<Candidate>> ListAllAsync()
         {
             return await _context.Candidates.AsNoTracking().ToListAsync();

@@ -24,7 +24,7 @@ builder.Services.AddScoped(sp =>
 });
 
 builder.Services.AddScoped<AuthService>();
-
-
+builder.Services.AddScoped<JobApplicationService>();
+builder.Services.AddScoped<ResumeService>();
 
 await builder.Build().RunAsync();

@@ -16,7 +16,7 @@ namespace RMS.Domain.Entities
         public string LastName { get; set; } = string.Empty;
         [Required]
         public string Email { get; set; } = string.Empty;
-        [Required]
+
         public string? PhoneNumber { get; set; }
         [Required]
         public decimal ExperienceYears { get; set; }
