@@ -9,15 +9,13 @@ namespace RMS.Application.Interfaces
     {
         Task<Interview> AddAsync(Interview interview);
 
-        Task<Interview> UpdateAsync(Interview interview);
+        Task UpdateAsync(Interview interview);
 
-        Task<Interview> GetByIdAsync(Guid interviewId);
+        Task<Interview?> GetByIdAsync(Guid interviewId);
 
         Task<IEnumerable<Interview>> GetByJobApplicationIdAsync(Guid jobApplicationId);
 
-        Task<bool> CancleAsync(Guid interviewId);
-        Task<bool> CompleteAsync(Guid interviewId);
 
-
+        Task<bool> HasActiveInterviewAsync(Guid jobApplicationId);
     }
 }

@@ -30,5 +30,7 @@ namespace RMS.Domain.Entities
         [Required]
         public InterviewStatus Status { get; set; } = InterviewStatus.Scheduled;
         public string? Feedback { get; set; }
+
+        public JobApplication? JobApplication { get; set; }
     }
 }

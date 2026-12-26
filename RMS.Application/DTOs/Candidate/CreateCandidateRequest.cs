@@ -7,18 +7,16 @@ namespace RMS.Application.DTOs.Candidate
 {
     public class CreateCandidateRequest
     {
-        [Key]
-        [Required]
-        public Guid Id { get; set; }
-        [Required]
+
+        [Required, MaxLength(100)]
         public string FirstName { get; set; } = string.Empty;
-        [Required]
+        [Required, MaxLength(100)]
         public string LastName { get; set; } = string.Empty;
-        [Required]
+        [Required, EmailAddress, MaxLength(256)]
         public string Email { get; set; } = string.Empty;
         [Required]
         public string? PhoneNumber { get; set; }
-        [Required]
+        [Range(0, 60)]
         public decimal ExperienceYears { get; set; }
         public string? CurrentLocation { get; set; }
     }

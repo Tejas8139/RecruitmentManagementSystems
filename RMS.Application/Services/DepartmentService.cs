@@ -32,11 +32,14 @@ namespace RMS.Application.Services
             // Step 3: Return the response
             return departmentResponses;
         }
-        public async Task<DepartmentResponse> GetDepartmentByIdAsync(Guid departmentId)
+        public async Task<DepartmentResponse?> GetDepartmentByIdAsync(Guid departmentId)
         {
             // Step 1: Get the department by ID from repository
             var department = await _departmentRepository.GetByIdAsync(departmentId);
-
+            if (department == null)
+            {
+                return null;
+            }
             //Step 2: Convert entity into DTO
             var departmentResponse = new DepartmentResponse
             {
@@ -49,6 +52,18 @@ namespace RMS.Application.Services
         }
         public async Task<DepartmentResponse> CreateDepartmentAsync(CreateDepartmentRequest request)
         {
+            if (string.IsNullOrWhiteSpace(request.Name))
+            {
+                throw new ArgumentException("Department name is required.");
+            }
+
+            var name = request.Name.Trim();
+
+            if (await _departmentRepository.ExistByNameAsync(name))
+            {
+                throw new InvalidOperationException(
+                    "Department name already exists.");
+            }
             var NewDept = await _departmentRepository.AddAsync(new Department
             {
                 Id = Guid.NewGuid(),
@@ -73,12 +88,23 @@ namespace RMS.Application.Services
 
             if (department == null)
             {
-                throw new Exception("Department not found");
+                return null;
+
+            }
+            if (string.IsNullOrWhiteSpace(request.Name))
+            {
+                throw new ArgumentException("Department name is required.");
             }
 
-            department.Name = request.Name;
+            var name = request.Name.Trim();
+
+            if (await _departmentRepository.ExistByNameAsync(name, departmentId))
+            {
+                throw new InvalidOperationException("Department name already exists.");
+            }
+
+            department.Name = name;
             department.Description = request.Description;
-            department.IsActive = request.IsActive;
 
             await _departmentRepository.UpdateAsync(department);
 

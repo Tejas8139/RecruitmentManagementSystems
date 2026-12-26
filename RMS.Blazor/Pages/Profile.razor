@@ -1,0 +1,46 @@
+﻿@page "/profile"
+@inject HttpClient Http
+
+<h3>My Profile</h3>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">
+        @errorMessage
+    </div>
+}
+else if (profile == null)
+{
+    <p>Loading profile...</p>
+}
+else
+{
+    <p><strong>User ID:</strong> @profile.UserId</p>
+    <p><strong>Email:</strong> @profile.Email</p>
+    <p><strong>Role:</strong> @profile.Role</p>
+}
+
+@code {
+    private UserProfile? profile;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            profile = await Http.GetFromJsonAsync<UserProfile>(
+                "api/auth/me");
+        }
+        catch (Exception)
+        {
+            errorMessage = "Unable to load profile. Please log in.";
+        }
+    }
+
+    public class UserProfile
+    {
+        public string? UserId { get; set; }
+        public string? Email { get; set; }
+        public string? Role { get; set; }
+    }
+}

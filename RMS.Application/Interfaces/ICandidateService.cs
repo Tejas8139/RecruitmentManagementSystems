@@ -7,12 +7,12 @@ namespace RMS.Application.Interfaces
 {
     public interface ICandidateService
     {
-        Task<IEnumerable<CandidateResponce>> GetAllCandidatesAsync();
+        Task<IEnumerable<CandidateResponse>> GetAllCandidatesAsync();
 
-        Task<CandidateResponce> GetCandidateByIdAsync(Guid candidateId);
+        Task<CandidateResponse?> GetCandidateByIdAsync(Guid candidateId);
 
-        Task<CandidateResponce> CreateCandidateAsync(CreateCandidateRequest request);
+        Task<CandidateResponse> CreateCandidateAsync(CreateCandidateRequest request);
 
-        Task<CandidateResponce> UpdateCandidateAsync(Guid candidateId, UpdateCandidateRequest request);
+        Task<CandidateResponse?> UpdateCandidateAsync(Guid candidateId, UpdateCandidateRequest request);
     }
 }

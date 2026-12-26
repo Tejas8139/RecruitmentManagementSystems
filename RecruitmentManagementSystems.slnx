@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="RecruitmentManagementSystem.API/RecruitmentManagementSystem.API.csproj" />
   <Project Path="RMS.Application/RMS.Application.csproj" />
+  <Project Path="RMS.Blazor/RMS.Blazor.csproj" Id="e62f87d3-e255-479e-8d79-348fcf1e3c0c" />
   <Project Path="RMS.Domain/RMS.Domain.csproj" />
   <Project Path="RMS.Infrastructure/RMS.Infrastructure.csproj" />
   <Project Path="RMS.UnitTests/RMS.UnitTests.csproj" />

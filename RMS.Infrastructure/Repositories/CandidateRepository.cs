@@ -22,14 +22,15 @@ namespace RMS.Infrastructure.Repositories
             return candidate;
         }
 
-        public async Task<Candidate> GetByIdAsync(Guid candidateId)
+        public async Task<bool> ExistsByEmailAsync(string email, Guid? excludeCandidateId = null)
         {
-            var candidate = await _context.Candidates.FindAsync(candidateId);
-            if (candidate == null)
-            {
-                throw new Exception($"Candidate with ID {candidateId} not found.");
-            }
-            return candidate;
+            return await _context.Candidates.AnyAsync(c =>c.Email == email &&
+                (!excludeCandidateId.HasValue ||c.Id != excludeCandidateId.Value));
+        }
+
+        public async Task<Candidate?> GetByIdAsync(Guid candidateId)
+        {
+            return await _context.Candidates.FindAsync(candidateId);
         }
 
         public async Task<IEnumerable<Candidate>> ListAllAsync()
@@ -37,17 +38,8 @@ namespace RMS.Infrastructure.Repositories
             return await _context.Candidates.AsNoTracking().ToListAsync();
         }
 
-        public Task UpdateAsync(Candidate candidate)
+        public Task UpdateAsync(Candidate? candidate)
         {
-            var existingCandidate = _context.Candidates.Find(candidate.Id);
-            if (existingCandidate == null)
-            {
-                throw new Exception($"Candidate with ID {candidate.Id} not found.");
-            }
-            existingCandidate.FirstName = candidate.FirstName;
-            existingCandidate.LastName = candidate.LastName;
-            existingCandidate.Email = candidate.Email;
-            _context.Candidates.Update(existingCandidate);
             return _context.SaveChangesAsync();
 
         }

@@ -9,10 +9,14 @@ namespace RMS.Application.Interfaces
     {
         Task<IEnumerable<ApplicationResponse>> GetAllJobApplicationsAsync();
 
-        Task<ApplicationResponse> GetJobApplicationByIdAsync(Guid applicationId);
+        Task<ApplicationResponse?> GetJobApplicationByIdAsync(Guid applicationId);
 
-        Task<ApplicationResponse> UpdateJobApplicationStatusAsync(UpdateApplicationStatusRequest request);
+        Task<ApplicationResponse?> UpdateJobApplicationStatusAsync(Guid applicationId, UpdateApplicationStatusRequest request);
 
-        Task<ApplicationResponse> CreateJobApplicationAsync(ApplyJobRequest request);
+        Task<ApplicationResponse> CreateJobApplicationAsync(Guid? userId, ApplyJobRequest request);
+
+        Task<IEnumerable<ApplicationResponse>> GetByCandidateIdAsync(Guid candidateId);
+
+        Task<IEnumerable<ApplicationResponse>> GetByJobIdAsync(Guid jobId);
     }
 }

@@ -20,8 +20,8 @@ namespace RMS.Application.DTOs.Jobs
 
         public int MaximumExperience { get;  set; }
 
-        public JobStatus? Status { get; set; } = JobStatus.Open;
+        public JobStatus Status { get; set; }
 
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime CreatedAt { get; set; }
     }
 }

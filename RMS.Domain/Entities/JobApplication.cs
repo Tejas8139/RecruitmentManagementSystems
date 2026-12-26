@@ -13,8 +13,11 @@ namespace RMS.Domain.Entities
         [Required]
         public Guid JobId { get; set; }
         [Required]
-        public ApplicationStatus? Status { get; set; }
+        public ApplicationStatus? Status { get; set; } 
         [Required]
-        public DateTimeOffset AppliedAt { get; set; }
+        public DateTimeOffset AppliedAt { get; set; } = DateTimeOffset.UtcNow;
+        public Candidate Candidate { get; set; } = null!;
+
+        public Job Job { get; set; } = null!;
     }       
 }

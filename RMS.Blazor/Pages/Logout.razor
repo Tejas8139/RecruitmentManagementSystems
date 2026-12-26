@@ -1,0 +1,23 @@
+﻿@page "/logout"
+@using RMS.Blazor.Services
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+
+<PageTitle>Logout - RMS</PageTitle>
+
+<h3>Logout</h3>
+
+<p>Are you sure you want to log out?</p>
+
+<button class="btn btn-danger" @onclick="HandleLogout">
+    Logout
+</button>
+
+@code {
+    private void HandleLogout()
+    {
+        AuthService.Logout();
+
+        Navigation.NavigateTo("/login");
+    }
+}

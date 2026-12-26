@@ -11,8 +11,16 @@ namespace RMS.Application.Interfaces
 
         Task<JobApplication?> GetByIdAsync(Guid id);
 
-        Task<JobApplication> AddAsync(JobApplication job);
+        Task<JobApplication> AddAsync(JobApplication application);
 
-        Task UpdateAsync(JobApplication job);
+        Task UpdateAsync(JobApplication? job);
+
+        Task<bool> HasActiveApplicationAsync(Guid candidateId);
+
+        Task<bool> HasAppliedToJobAsync(Guid candidateId, Guid jobId);
+
+        Task<bool> HasSelectedApplicationAsync(Guid candidateId);
+        Task<IEnumerable<JobApplication>> GetByCandidateIdAsync(Guid candidateId);
+        Task<IEnumerable<JobApplication>> GetByJobIdAsync(Guid jobId);
     }
 }

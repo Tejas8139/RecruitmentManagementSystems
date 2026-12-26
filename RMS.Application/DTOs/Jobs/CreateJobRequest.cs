@@ -1,26 +1,29 @@
 ﻿using RMS.Domain.Enum;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 
 namespace RMS.Application.DTOs.Jobs
 {
     public class CreateJobRequest
     {
-        public string Title { get; private set; } = string.Empty;
+        [Required, MaxLength(150)]
+        public string Title { get; set; } = string.Empty;
 
-        public string Description { get; private set; } = string.Empty;
+        [Required]
+        public string Description { get; set; } = string.Empty;
 
-        public Guid DepartmentId { get; private set; }
+        public Guid DepartmentId { get; set; }
 
-        public string Location { get; private set; } = string.Empty;
+        [Required]
+        public string Location { get; set; } = string.Empty;
 
-        public int MinimumExperience { get; private set; }
+        [Range(0, 60)]
+        public int MinimumExperience { get; set; }
 
-        public int MaximumExperience { get; private set; }
-
-        public JobStatus Status { get; set; } = JobStatus.Open;
-
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        [Range(0, 60)]
+        public int MaximumExperience { get; set; }
     }
+
 }

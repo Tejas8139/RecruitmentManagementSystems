@@ -1,0 +1,125 @@
+﻿@page "/register"
+@using RMS.Blazor.Models
+@using RMS.Blazor.Services
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+
+<PageTitle>Register - RMS</PageTitle>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+
+                    <h3 class="text-center mb-4">
+                        Candidate Registration
+                    </h3>
+
+                    <EditForm Model="@registerModel"
+                              OnValidSubmit="HandleRegister">
+
+                        <DataAnnotationsValidator />
+
+                        <div class="mb-3">
+                            <label class="form-label">First Name</label>
+                            <InputText class="form-control"
+                                       @bind-Value="registerModel.FirstName" />
+                            <ValidationMessage For="@(() => registerModel.FirstName)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Last Name</label>
+                            <InputText class="form-control"
+                                       @bind-Value="registerModel.LastName" />
+                            <ValidationMessage For="@(() => registerModel.LastName)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <InputText type="email"
+                                       class="form-control"
+                                       @bind-Value="registerModel.Email" />
+                            <ValidationMessage For="@(() => registerModel.Email)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <InputText type="password"
+                                       class="form-control"
+                                       @bind-Value="registerModel.Password" />
+                            <ValidationMessage For="@(() => registerModel.Password)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Confirm Password</label>
+                            <InputText type="password"
+                                       class="form-control"
+                                       @bind-Value="registerModel.ConfirmPassword" />
+                            <ValidationMessage For="@(() => registerModel.ConfirmPassword)" />
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary w-100"
+                                disabled="@isLoading">
+
+                            @(isLoading ? "Registering..." : "Register")
+
+                        </button>
+
+                    </EditForm>
+
+                    @if (!string.IsNullOrEmpty(message))
+                    {
+                        <div class="alert alert-info mt-3">
+                            @message
+                        </div>
+                    }
+
+                    <p class="text-center mt-3">
+                        Already registered?
+                        <a href="/login">Login here</a>
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@code {
+    private RegisterRequest registerModel = new();
+
+    private string? message;
+
+    private bool isLoading = false;
+
+    private async Task HandleRegister()
+    {
+        isLoading = true;
+        message = null;
+
+        try
+        {
+            var response = await AuthService.RegisterAsync(registerModel);
+
+            if (response == null)
+            {
+                message = "Registration failed. Please check your details.";
+                return;
+            }
+
+            Navigation.NavigateTo("/jobs");
+        }
+        catch (Exception)
+        {
+            message = "Unable to connect to the server.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

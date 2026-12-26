@@ -21,5 +21,6 @@ namespace RMS.Domain.Entities
         [Required]
         public decimal ExperienceYears { get; set; }
         public string? CurrentLocation { get; set; }
+        public Guid? UserId { get; set; }
     }
 }

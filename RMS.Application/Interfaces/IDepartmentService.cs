@@ -9,8 +9,8 @@ namespace RMS.Application.Interfaces
     {
         Task<IEnumerable<DepartmentResponse>> GetAllDepartmentsAsync();
         Task<DepartmentResponse> CreateDepartmentAsync(CreateDepartmentRequest request);
-        Task<DepartmentResponse> UpdateDepartmentAsync(Guid departmentId, UpdateDepartmentRequest request);
-        Task<DepartmentResponse> GetDepartmentByIdAsync(Guid departmentId);
+        Task<DepartmentResponse?> UpdateDepartmentAsync(Guid departmentId, UpdateDepartmentRequest request);
+        Task<DepartmentResponse?> GetDepartmentByIdAsync(Guid departmentId);
         Task<bool> DeactivateDepartmentAsync(Guid id);
     }
 }

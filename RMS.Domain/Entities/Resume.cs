@@ -5,7 +5,7 @@ public class Resume
     public Guid Id { get; private set; }
 
     public Guid JobApplicationId { get; private set; }
-
+    public JobApplication JobApplication { get; private set; } = null!;
     public string FileName { get; private set; } = string.Empty;
 
     public string StorageKey { get; private set; } = string.Empty;

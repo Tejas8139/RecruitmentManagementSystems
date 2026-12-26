@@ -20,7 +20,7 @@ namespace RMS.Infrastructure.Repositories
 
         public async Task<Job> AddAsync(Job job)
         {
-            _context.Jobs.AddAsync(job);
+             _context.Jobs.Add(job);
             await _context.SaveChangesAsync();
             return job;
         }

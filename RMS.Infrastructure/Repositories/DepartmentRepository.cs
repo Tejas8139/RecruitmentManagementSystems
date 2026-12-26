@@ -16,20 +16,11 @@ namespace RMS.Infrastructure.Repositories
         {
             _context = context;
         }
-        //public async Task<Department> AddAsync(Department department)
-        //{
-        //    //var entityEntry =
-        //    _context.Departments.Add(department);
-        //    //_context.Departments.Add(department);
-        //    return await _context.SaveChangesAsync();
-        //    //return department;
-        //}
+
         public async Task<Department> AddAsync(Department department)
         {
-            _context.Departments.AddAsync(department);
-
+            _context.Departments.Add(department);
             await _context.SaveChangesAsync();
-
             return department;
         }
         public async Task<bool> ExistByNameAsync(string departmentName, Guid? excludeDepartmentId = null)
@@ -46,7 +37,7 @@ namespace RMS.Infrastructure.Repositories
             return await _context.Departments.AsNoTracking().ToListAsync();
         }
 
-        public async Task<Department> GetByIdAsync(Guid departmentId)
+        public async Task<Department?> GetByIdAsync(Guid departmentId)
         {
             return await _context.Departments.FindAsync(departmentId);
         }

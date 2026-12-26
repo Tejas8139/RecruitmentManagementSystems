@@ -1,0 +1,70 @@
+﻿@page "/jobs"
+@using RMS.Blazor.Models
+@inject HttpClient Http
+
+<h3>Available Jobs</h3>
+
+@if (isLoading)
+{
+    <p>Loading jobs...</p>
+}
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">
+        @errorMessage
+    </div>
+}
+else if (jobs.Count == 0)
+{
+    <p>No jobs available.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Job Title</th>
+                <th>Location</th>
+                <th>Experience</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var job in jobs)
+            {
+                <tr>
+                    <td>@job.Title</td>
+                    <td>@job.Location</td>
+                    <td>
+                        @job.MinimumExperience -
+                        @job.MaximumExperience years
+                    </td>
+                    <td>@job.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<JobResponse> jobs = new();
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            jobs = await Http.GetFromJsonAsync<List<JobResponse>>("api/jobs") ?? new();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+            Console.WriteLine(ex.ToString());
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

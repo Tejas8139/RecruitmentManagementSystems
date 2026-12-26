@@ -14,7 +14,7 @@ namespace RMS.Application.Services
         {
             _candidateRepository = candidateRepository;
         }
-        public async Task<CandidateResponce> CreateCandidateAsync(CreateCandidateRequest request)
+        public async Task<CandidateResponse> CreateCandidateAsync(CreateCandidateRequest request)
         {
             var candidate = new Candidate
             {
@@ -23,12 +23,13 @@ namespace RMS.Application.Services
                 LastName = request.LastName,
                 Email = request.Email,
                 PhoneNumber = request.PhoneNumber,
-                ExperienceYears = request.ExperienceYears
+                ExperienceYears = request.ExperienceYears,
+                CurrentLocation = request.CurrentLocation
             };
 
             await _candidateRepository.AddAsync(candidate);
 
-            return new CandidateResponce
+            return new CandidateResponse
             {
                 Id = candidate.Id,
                 FirstName = candidate.FirstName,
@@ -36,29 +37,27 @@ namespace RMS.Application.Services
                 Email = candidate.Email,
                 PhoneNumber = candidate.PhoneNumber,
                 ExperienceYears = candidate.ExperienceYears,
+                CurrentLocation = candidate.CurrentLocation
             };
         }
 
-        public async Task<IEnumerable<CandidateResponce>> GetAllCandidatesAsync()
+        public async Task<IEnumerable<CandidateResponse>> GetAllCandidatesAsync()
         {
             var candidates = await _candidateRepository.ListAllAsync();
-
-            if (candidates == null || !candidates.Any())
-            {
-                throw new Exception("No candidates found.");
-            }
-
-            var candidateResponses = candidates.Select(c => new CandidateResponce
+            var candidateResponses = candidates.Select(c => new CandidateResponse
             {
                 Id = c.Id,
                 FirstName = c.FirstName,
                 LastName = c.LastName,
-                Email = c.Email
+                Email = c.Email,
+                PhoneNumber = c.PhoneNumber,
+                ExperienceYears = c.ExperienceYears,
+                CurrentLocation = c.CurrentLocation
             });
             return candidateResponses;
         }
 
-        public async Task<CandidateResponce> GetCandidateByIdAsync(Guid candidateId)
+        public async Task<CandidateResponse?> GetCandidateByIdAsync(Guid candidateId)
         {
             var Candidate = await _candidateRepository.GetByIdAsync(candidateId);
 
@@ -67,7 +66,7 @@ namespace RMS.Application.Services
                 throw new Exception($"Candidate with ID {candidateId} not found.");
             }
 
-            return new CandidateResponce
+            return new CandidateResponse
             {
                 Id = Candidate.Id,
                 FirstName = Candidate.FirstName,
@@ -76,7 +75,7 @@ namespace RMS.Application.Services
             };
         }
 
-        public async Task<CandidateResponce> UpdateCandidateAsync(Guid candidateId, UpdateCandidateRequest request)
+        public async Task<CandidateResponse?> UpdateCandidateAsync(Guid candidateId, UpdateCandidateRequest request)
         {
             var candidate = await _candidateRepository.GetByIdAsync(candidateId);
 
@@ -84,15 +83,24 @@ namespace RMS.Application.Services
             {
                 throw new Exception($"Candidate with ID {candidateId} not found.");
             }
+            var email = request.Email.Trim();
+
+            if (await _candidateRepository.ExistsByEmailAsync(email))
+            {
+                throw new InvalidOperationException("Candidate email already exists.");
+            }
 
             // Update candidate properties
             candidate.FirstName = request.FirstName;
             candidate.LastName = request.LastName;
             candidate.Email = request.Email;
+            candidate.PhoneNumber = request.PhoneNumber;
+            candidate.ExperienceYears = request.ExperienceYears;
+            candidate.CurrentLocation = request.CurrentLocation;
 
             await _candidateRepository.UpdateAsync(candidate);
 
-            return new CandidateResponce
+            return new CandidateResponse
             {
                 Id = candidate.Id,
                 FirstName = candidate.FirstName,

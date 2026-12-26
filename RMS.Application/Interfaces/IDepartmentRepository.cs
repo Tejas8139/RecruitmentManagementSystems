@@ -10,7 +10,7 @@ namespace RMS.Application.Interfaces
     {
         Task<IEnumerable<Department>> GetAllAsync();
 
-        Task<Department> GetByIdAsync(Guid departmentId);
+        Task<Department?> GetByIdAsync(Guid departmentId);
 
         Task<Department> AddAsync(Department department);
 

@@ -7,9 +7,7 @@ namespace RMS.Application.DTOs.Candidate
 {
     public class UpdateCandidateRequest
     {
-        [Key]
-        [Required]
-        public Guid Id { get; set; }
+
         [Required]
         public string FirstName { get; set; } = string.Empty;
         [Required]

@@ -17,15 +17,23 @@ namespace RMS.Application.Services
 
         public async Task<bool> CancelInterviewAsync(Guid interviewId)
         {
-            var result = await _interviewRepository.CancleAsync(interviewId);
-            return result;
+             var interview = await _interviewRepository.GetByIdAsync(interviewId);
+            if (interview == null)
+                return false;
+            interview.Status = Domain.Enum.InterviewStatus.Cancelled;
+            await _interviewRepository.UpdateAsync(interview);
+            return true;
         }
 
         public async Task<bool> CompleteInterviewAsync(Guid interviewId)
         {
-            var result = await _interviewRepository.CompleteAsync(interviewId);
-            return result;
-        }
+            var interview = await _interviewRepository.GetByIdAsync(interviewId);
+            if (interview == null)
+                return false;
+            interview.Status = Domain.Enum.InterviewStatus.Completed;
+            await _interviewRepository.UpdateAsync(interview);
+            return true;
+        } 
 
         public async Task<InterviewResponse?> GetInterviewByIdAsync(Guid interviewId)
         {

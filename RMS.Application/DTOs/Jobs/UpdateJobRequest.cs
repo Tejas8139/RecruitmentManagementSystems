@@ -7,7 +7,7 @@ namespace RMS.Application.DTOs.Jobs
 {
     public class UpdateJobRequest
     {
-        public Guid Id { get; set; }
+
         public string Title { get;  set; } = string.Empty;
 
         public string Description { get;  set; } = string.Empty;
@@ -20,8 +20,6 @@ namespace RMS.Application.DTOs.Jobs
 
         public int MaximumExperience { get;  set; }
 
-        public JobStatus Status { get; set; } = JobStatus.Open;
 
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }

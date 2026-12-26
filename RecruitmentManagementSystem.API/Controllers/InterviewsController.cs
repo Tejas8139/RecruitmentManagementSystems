@@ -50,14 +50,14 @@ namespace RecruitmentManagementSystem.API.Controllers
             return Ok(interview);
         }
 
-        [HttpPatch]
+        [HttpPut("{interviewId:guid}")]
         public async Task<IActionResult> UpdateInterview(Guid interviewId, [FromBody] UpdateInterviewRequest request)
         {
-            var interview = await _interviewService.UpdateInterviewAsync(interviewId, request);
+            var interview = await _interviewService.UpdateInterviewAsync(   interviewId, request);
+
             if (interview == null)
-            {
                 return NotFound();
-            }
+
             return Ok(interview);
         }
 

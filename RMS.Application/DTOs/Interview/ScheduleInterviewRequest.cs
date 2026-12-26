@@ -1,4 +1,5 @@
-﻿using RMS.Domain.Enum;
+﻿using RMS.Domain.Entities;
+using RMS.Domain.Enum;
 using System;
 using System.Collections.Generic;
 using System.Text;

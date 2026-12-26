@@ -19,29 +19,8 @@ namespace RMS.Infrastructure.Repositories
             return result.Entity;
         }
 
-        public async Task<bool> CancleAsync(Guid interviewId)
-        {
-            var interview = await _context.Interviews.FindAsync(interviewId);
-            if (interview == null)
-                return false;
 
-            interview.Status = Domain.Enum.InterviewStatus.Cancelled; // Assuming you have a Status property
-            _context.Interviews.Update(interview);
-            await _context.SaveChangesAsync();
-            return true;
-        }
-        public async Task<bool> CompleteAsync(Guid interviewId)
-        {
-            var interview = await _context.Interviews.FindAsync(interviewId);
-            if (interview == null)
-                return false;
-            interview.Status = Domain.Enum.InterviewStatus.Completed; // Assuming you have a Status property
-            _context.Interviews.Update(interview);
-            await _context.SaveChangesAsync();
-            return true;
-        }
-
-        public async Task<Interview> GetByIdAsync(Guid interviewId)
+        public async Task<Interview?> GetByIdAsync(Guid interviewId)
         {
             return await _context.Interviews.FindAsync(interviewId);
         }
@@ -55,11 +34,23 @@ namespace RMS.Infrastructure.Repositories
             return interviews;
         }
 
+        public async Task<bool> HasActiveInterviewAsync(Guid jobApplicationId)
+        {
+            var activeInterview = await _context.Interviews
+                .FirstOrDefaultAsync(i => i.JobApplicationId == jobApplicationId && i.Status == Domain.Enum.InterviewStatus.Scheduled);
+            return activeInterview != null;
+        }
+
         public async Task<Interview> UpdateAsync(Interview interview)
         {
             _context.Interviews.Update(interview);
             await _context.SaveChangesAsync();
             return interview;
+        }
+
+        Task IInterviewRepository.UpdateAsync(Interview interview)
+        {
+            return UpdateAsync(interview);
         }
     }
 }

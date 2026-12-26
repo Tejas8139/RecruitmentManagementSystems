@@ -25,6 +25,8 @@ namespace RecruitmentManagementSystem.API.Controllers
         public async Task<IActionResult> GetCandidateById(Guid candidateId)
         {
             var candidate = await _candidateService.GetCandidateByIdAsync(candidateId);
+            if (candidate == null)
+                return NotFound($"Candidate with ID {candidateId} not found.");
             return Ok(candidate);
         }
 
@@ -32,6 +34,7 @@ namespace RecruitmentManagementSystem.API.Controllers
         public async Task<IActionResult> CreateCandidate([FromBody] CreateCandidateRequest request)
         {
             var candidate = await _candidateService.CreateCandidateAsync(request);
+            
             return CreatedAtAction(nameof(GetCandidateById), new { candidateId = candidate.Id }, candidate);
         }
 
@@ -39,6 +42,9 @@ namespace RecruitmentManagementSystem.API.Controllers
         public async Task<IActionResult> UpdateCandidate(Guid candidateId, [FromBody] UpdateCandidateRequest request)
         {
             var candidate = await _candidateService.UpdateCandidateAsync(candidateId, request);
+            if (candidate == null)
+                return NotFound($"Candidate with ID {candidateId} not found.");
+
             return Ok(candidate);
         }
     }

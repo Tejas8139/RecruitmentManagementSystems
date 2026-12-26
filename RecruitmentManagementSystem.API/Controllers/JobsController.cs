@@ -20,15 +20,11 @@ namespace RecruitmentManagementSystem.API.Controllers
         public async Task<ActionResult <IEnumerable<JobResponse>>> GetAllJobs()
         {
             var jobs = await _jobService.GetAllJobsAsync();
-            if(jobs == null || !jobs.Any())
-            {
-                return NotFound("No jobs found.");
-            }
             return Ok(jobs);
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<JobResponse>> GetJobById(Guid id)
+        public async Task<ActionResult<JobResponse?>> GetJobById(Guid id)
         {
             var job = await _jobService.GetJobByIdAsync(id);
             if (job == null)
@@ -39,7 +35,7 @@ namespace RecruitmentManagementSystem.API.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<JobResponse>> CreateJob(CreateJobRequest request)
+        public async Task<ActionResult<JobResponse?>> CreateJob(CreateJobRequest request)
         {
             var job = await _jobService.CreateJobAsync(request);
             return CreatedAtAction(nameof(GetJobById), new { id = job.Id }, job);
@@ -56,7 +52,7 @@ namespace RecruitmentManagementSystem.API.Controllers
             return Ok(job);
         }
 
-        [HttpPost("{id}/close")]
+        [HttpPatch("{id}/close")]
         public async Task<ActionResult<bool>> CloseJob(Guid id)
         {
             var result = await _jobService.CloseJobAsync(id);
@@ -64,7 +60,7 @@ namespace RecruitmentManagementSystem.API.Controllers
             {
                 return NotFound($"Job with ID {id} not found.");
             }
-            return Ok(result);
+            return NoContent();
         }
 
     }

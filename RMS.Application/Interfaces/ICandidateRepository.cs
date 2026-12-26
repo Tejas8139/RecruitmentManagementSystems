@@ -9,10 +9,12 @@ namespace RMS.Application.Interfaces
     {
         Task <IEnumerable<Candidate>> ListAllAsync();
 
-        Task<Candidate> GetByIdAsync(Guid candidateId);
+        Task<Candidate?> GetByIdAsync(Guid candidateId);
 
         Task<Candidate> AddAsync(Candidate candidate);
 
-        Task UpdateAsync(Candidate candidate);
+        Task UpdateAsync(Candidate? candidate);
+
+        Task<bool> ExistsByEmailAsync(string email, Guid? excludeCandidateId = null);
     }
 }

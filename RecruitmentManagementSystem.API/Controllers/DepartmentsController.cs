@@ -19,10 +19,6 @@ namespace RecruitmentManagementSystem.API.Controllers
         public async Task<ActionResult<IEnumerable<DepartmentResponse>>> GetAllDepartmentsAsync()
         {
             var departments = await _departmentService.GetAllDepartmentsAsync();
-            if (departments == null || !departments.Any())
-            {
-                return NotFound("No departments found.");
-            }
             return Ok(departments);
         }
 
@@ -62,10 +58,10 @@ namespace RecruitmentManagementSystem.API.Controllers
         {
             var result = await _departmentService.DeactivateDepartmentAsync(id);
 
-            //if (result)
-            //{
-            //    return NotFound($"Department with ID {id} not found.");
-            //}
+            if (!result)
+            {
+                return NotFound($"Department with ID {id} not found.");
+            }
 
             return NoContent();
         }
